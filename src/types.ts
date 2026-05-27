@@ -106,6 +106,17 @@ export const UpdateCampaignScheduleRequestSchema = z.object({
 });
 
 /**
+ * Campaign status filter values (matches SmartLead API).
+ * Accepts case-insensitive input and normalizes to uppercase before enum validation.
+ */
+const CampaignStatusFilterSchema = z
+  .preprocess(
+    (val) => (typeof val === 'string' ? val.toUpperCase() : val),
+    z.enum(['ACTIVE', 'PAUSED', 'DRAFTED', 'COMPLETED', 'STOPPED', 'ARCHIVED'])
+  )
+  .optional();
+
+/**
  * Request schema for updating campaign settings
  */
 export const UpdateCampaignSettingsRequestSchema = z.object({
@@ -113,8 +124,8 @@ export const UpdateCampaignSettingsRequestSchema = z.object({
   campaign_id: z.number(),
   /** New campaign name */
   name: z.string().optional(),
-  /** Campaign status */
-  status: z.enum(['active', 'paused', 'completed']).optional(),
+  /** Campaign status (case-insensitive: 'active' or 'ACTIVE' both work) */
+  status: CampaignStatusFilterSchema,
   /** Additional campaign settings */
   settings: z.record(z.unknown()).optional(),
 });
@@ -141,8 +152,8 @@ export const GetCampaignRequestSchema = z.object({
  * Request schema for listing campaigns
  */
 export const ListCampaignsRequestSchema = z.object({
-  /** Filter by status */
-  status: z.enum(['active', 'paused', 'completed']).optional(),
+  /** Filter by status (case-insensitive: 'active' or 'ACTIVE' both work) */
+  status: CampaignStatusFilterSchema,
   /** Maximum number of campaigns to return */
   limit: z.number().optional(),
   /** Offset for pagination */

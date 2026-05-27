@@ -107,6 +107,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🐛 Fixed
+- **Campaign status enum mismatch with SmartLead API**: `ListCampaignsRequestSchema.status` and `UpdateCampaignSettingsRequestSchema.status` previously accepted only `['active', 'paused', 'completed']` (lowercase, 3 values), but the SmartLead API rejects these and requires uppercase values from a 6-value set `['ACTIVE', 'PAUSED', 'DRAFTED', 'COMPLETED', 'STOPPED', 'ARCHIVED']`. Calls with `status="ACTIVE"` failed Zod validation; calls with `status="active"` reached the API and returned HTTP 400.
+
+### ✨ Added
+- **Case-insensitive `status` filter** via a shared `CampaignStatusFilterSchema` (Zod preprocess + enum). Now accepts `"active"`, `"Active"`, or `"ACTIVE"` and normalizes to the API value before forwarding. Three new values exposed: `DRAFTED`, `STOPPED`, `ARCHIVED`. Backward compatible — existing callers using lowercase continue to work unchanged.
+
 ### Planned Features
 - **Enhanced Analytics Dashboard** - Real-time campaign monitoring
 - **Advanced Personalization** - Dynamic variable expansion
